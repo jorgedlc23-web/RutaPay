@@ -62,6 +62,7 @@ input,select{width:100%;margin-top:6px;padding:12px;border:1.5px solid var(--b);
 // ====== CONFIGURACIÓN DE SUPABASE ======
 const SUPABASE_URL = "https://dkevfipaqafwswdnvlrw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ncrsH45O6oJjQkGDx3dHAA_f5XpeNWU";
+const ADMIN_UID = "fb479c9f-2098-409a-960d-425c77aae274";
 // ======================================
 
 const cols=['offices','emps','pk','mv','loans','pays'];let S={};cols.forEach(c=>S[c]=[]);
@@ -76,21 +77,79 @@ const rng=p=>{const mm=String(p.m).padStart(2,'0'),l=new Date(p.y,p.m,0).getDate
 const shift=n=>{let i=P.y*24+(P.m-1)*2+(P.q-1)+n;P={y:Math.floor(i/24),m:Math.floor(i%24/2)+1,q:i%2+1};render()};
 const pname=()=>`${['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][P.m]} ${P.y} · ${P.q==1?'1ra (1-15)':'2da (16-fin)'} quincena`;
 
-async function put(c,o){if(!o.id)o.id=uid();const i=S[c].findIndex(x=>x.id==o.id);i<0?S[c].push(o):S[c][i]=o;if(sb)await sb.from(c).upsert(o);render()}
-async function del(c,id){S[c]=S[c].filter(x=>x.id!=id);if(sb)await sb.from(c).delete().eq('id',id);render()}
+async function put(c,o){
+  if(!sb)return alert('No hay conexión con Supabase');
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return alert('Debes iniciar sesión');
+  if(!o.id)o.id=uid();
+  const {error}=await sb.from(c).upsert(o);
+  if(error)return alert('Error al guardar: '+error.message);
+  const i=S[c].findIndex(x=>x.id==o.id);
+  if(i<0)S[c].push(o);else S[c][i]=o;
+  render();
+}
+async function del(c,id){
+  if(!sb)return alert('No hay conexión con Supabase');
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return alert('Debes iniciar sesión');
+  const {error}=await sb.from(c).delete().eq('id',id);
+  if(error)return alert('Error al eliminar: '+error.message);
+  S[c]=S[c].filter(x=>x.id!=id);
+  render();
+}
 
 let seeded=0;
+
+  async function logout(){
+  if(!sb)return;
+  const {error}=await sb.auth.signOut();
+  if(error){
+    alert('No se pudo cerrar sesión: '+error.message);
+    return;
+  }
+  S={offices:[],emps:[],pk:[],mv:[],loans:[],pays:[]};
+  cur='';
+  showLogin();
+}
 function seed(){if(!S.offices.length&&!seeded){seeded=1;['SCD Duarte','SCD Nagua'].forEach(n=>put('offices',{name:n,inc:90,rate:40,tax:3,ot:180}))}if(S.offices.length&&!S.offices.find(o=>o.id==cur))cur=(ls('off')&&S.offices.find(o=>o.id==ls('off')))?ls('off'):S.offices[0].id}
 
 async function init(){
   document.documentElement.dataset.theme=ls('th')||'dark';
+
   if(window.supabase && SUPABASE_URL){
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+    const {data:{session},error}=await sb.auth.getSession();
+
+    if(error){
+      alert('Error al verificar sesión: '+error.message);
+      return;
+    }
+
+    if(!session){
+      render();
+      showLogin();
+      return;
+    }
+
+    if(session.user.id!==ADMIN_UID){
+      await sb.auth.signOut();
+      render();
+      showLogin();
+      alert('Esta cuenta no tiene autorización para RutaPay');
+      return;
+    }
+
     for(const c of cols){
-      const {data} = await sb.from(c).select('*');
-      if(data) S[c] = data;
+      const {data,error}=await sb.from(c).select('*');
+      if(error){
+        alert('Error al cargar '+c+': '+error.message);
+        return;
+      }
+      S[c]=data||[];
     }
   }
+
   seed();
   render();
 }
@@ -140,9 +199,67 @@ const sec=t=>`<h3 class="sec"><span>${t}</span></h3>`,st=(i,k,v,c='')=>`<div cla
 const perBar=()=>`<div class="pb"><button class="ib" onclick="shift(-1)"><span class="rot">${ic('chev')}</span></button><b>${pname()}</b><button class="ib" onclick="shift(1)">${ic('chev')}</button></div>`;
 const LG=z=>`<svg width="${z}" height="${z}" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a5c"/><stop offset="1" stop-color="#ee3a5a"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M12 52c8 5 14-3 22 1s13-1 18-8" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".5 5.5"/><circle cx="52" cy="45" r="3.2" fill="#fff"/><path d="M32 9c-8 0-14 6-14 13.600C18 33 32 47 32 47s14-14 14-24.400C46 15 40 9 32 9z" fill="#fff"/><path d="M32 16.500l7 4v8l-7 4-7-4v-8z" fill="url(#lg)"/><path d="M25 20.500l7 4 7-4M32 24.500v7.500" stroke="#fff" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>`,WM='<span class="wm">Ruta<i>Pay</i></span>';
 
+  function showLogin(){
+  app.innerHTML=`
+    <div style="max-width:380px;margin:70px auto;padding:25px">
+      <div class="card" style="padding:25px">
+        <h2 style="text-align:center">RutaPay</h2>
+        <p style="text-align:center">Acceso privado de administrador</p>
+        <form id="loginForm">
+          <label>Correo electrónico</label>
+          <input id="loginEmail" type="email" required autocomplete="username" style="width:100%;margin:8px 0 16px;padding:12px">
+          <label>Contraseña</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" style="width:100%;margin:8px 0 16px;padding:12px">
+          <button id="loginBtn" type="submit" style="width:100%;padding:12px">Entrar</button>
+          <p id="loginError" style="color:#e55"></p>
+        </form>
+      </div>
+    </div>`;
+
+  document.getElementById('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const btn=document.getElementById('loginBtn');
+    const msg=document.getElementById('loginError');
+    btn.disabled=true;
+    msg.textContent='Verificando acceso...';
+
+    const {data,error}=await sb.auth.signInWithPassword({
+      email:document.getElementById('loginEmail').value.trim(),
+      password:document.getElementById('loginPassword').value
+    });
+
+    if(error){
+      msg.textContent='No se pudo iniciar sesión: '+error.message;
+      btn.disabled=false;
+      return;
+    }
+
+    if(data.user.id!==ADMIN_UID){
+      await sb.auth.signOut();
+      msg.textContent='Esta cuenta no tiene autorización.';
+      btn.disabled=false;
+      return;
+    }
+
+    for(const c of cols){
+      const {data:rows,error}=await sb.from(c).select('*');
+      if(error){
+        msg.textContent='Error al cargar '+c+': '+error.message;
+        await sb.auth.signOut();
+        btn.disabled=false;
+        return;
+      }
+      S[c]=rows||[];
+    }
+
+    seed();
+    render();
+  });
+}
+  
 function render(){
   if(!S.offices.length) return app.innerHTML='<div class="card" style="margin:40px auto;max-width:300px;text-align:center"><p>Conectando a Supabase...</p></div>';
-  app.innerHTML=`<div class="top"><div class="tl"><div class="logo s">${LG(42)}</div><div class="grow">${WM}<div class="sm">${O().name||''}</div></div><button class="ib" onclick="th()">${ic('moon',18)}</button></div><div class="pills">${S.offices.map(o=>`<button class="chip ${o.id==cur?'on':''}" onclick="cur='${o.id}';ls('off',cur);render()">${ic('office',15)} ${o.name}</button>`).join('')}<button class="chip" onclick="newOffice()">${ic('plus',15)} Oficina</button></div></div><main>${V[tab]()}</main><nav>${T.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';scrollTo(0,0);render()">${ic(t[1],20)}${t[2]}</button>`).join('')}</nav>`;
+  app.innerHTML=`<div class="top"><div class="tl"><div class="logo s">${LG(42)}</div><div class="grow">${WM}<div class="sm">${O().name||''}</div></div><button class="ib" onclick="th()"<button class="ib" onclick="th()">${ic('moon',18)}</button><button class="ib" onclick="logout()">Salir</button>/button></div><div class="pills">${S.offices.map(o=>`<button class="chip ${o.id==cur?'on':''}" onclick="cur='${o.id}';ls('off',cur);render()">${ic('office',15)} ${o.name}</button>`).join('')}<button class="chip" onclick="newOffice()">${ic('plus',15)} Oficina</button></div></div><main>${V[tab]()}</main><nav>${T.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';scrollTo(0,0);render()">${ic(t[1],20)}${t[2]}</button>`).join('')}</nav>`;
 }
 
 let openDays = {};
@@ -246,7 +363,7 @@ pay(){
       return`<div class="card" style="margin-bottom:10px"><div class="row" style="margin:0;flex-wrap:nowrap;cursor:pointer" onclick="opn=opn=='${e.id}'?'':'${e.id}';render()"><div class="av">${ini(e.name)}</div><div class="grow"><b>${e.name}</b><div class="sm">${e.role} · ${x.n} paquetes</div></div><div style="text-align:right"><b class="ok">${$(x.net)}</b><div>${p?'<span class="tag ok">Pagado</span>':'<span class="tag">Pendiente</span>'}</div></div></div>${op?`<div class="det">${L('Sueldo base (quincena)',$(x.base))}${L('Paquetes',$(x.pp))}${L('Bonos',$(x.bon))}${L('Horas extras',$(x.ext))}${L('Vacaciones',$(x.vac))}${L('Total bruto',$(x.gross))}${L('Impuesto',' -'+$(x.tax),'no')}${L('Avances',' -'+$(x.av),'no')}${L('Paquetes perdidos',' -'+$(x.pe),'no')}${L('Cuota préstamo',' -'+$(x.cuota),'no')}<div class="row">${p?`<button class="gh" onclick="unpay('${p.id}')">${ic('undo',16)} Anular pago</button>`:`<button class="p" onclick="pay('${e.id}')">${ic('check',16)} Guardar pago</button>`}</div></div>`:''}</div>`
     }).join('')||empty)
 },
-cfg(){const o=O();return sec(o.name)+`<div class="card">${L('Te pagan por paquete',$(o.inc))}${L('Pagas al delivery por paquete',$(o.rate))}${L('Te queda por paquete',$(o.inc-o.rate),'ok')}${L('Pago por hora extra',$(o.ot??180))}${L('Impuesto',(o.tax??3)+'%')}<div class="row"><button class="p s" onclick="offForm('${o.id}')">${ic('edit',15)} Editar oficina</button><button class="gh s" onclick="newOffice()">${ic('plus',15)} Nueva oficina</button></div></div>${sec('Estado')}<div class="card">🟢 Conectado a Supabase Cloud en tiempo real · Sin inicios de sesión.</div>`}};
+cfg(){const o=O();return sec(o.name)+`<div class="card">${L('Te pagan por paquete',$(o.inc))}${L('Pagas al delivery por paquete',$(o.rate))}${L('Te queda por paquete',$(o.inc-o.rate),'ok')}${L('Pago por hora extra',$(o.ot??180))}${L('Impuesto',(o.tax??3)+'%')}<div class="row"><button class="p s" onclick="offForm('${o.id}')">${ic('edit',15)} Editar oficina</button><button class="gh s" onclick="newOffice()">${ic('plus',15)} Nueva oficina</button></div></div>${sec('Estado')}<div class="card">🟢 Conectado a Supabase Cloud · Acceso privado de administrador.</div>`}};
 
 function conf(t,f){if(confirm(t))f()}
 const closeM=()=>M.innerHTML='';
