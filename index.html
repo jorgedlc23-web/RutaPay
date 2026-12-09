@@ -79,21 +79,32 @@ const pname=()=>`${['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oc
 
 async function put(c,o){
   if(!sb)return alert('No hay conexión con Supabase');
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session)return alert('Debes iniciar sesión');
+  if(!cols.includes(c))return alert('Tabla no autorizada');
+
+  const {data:{session},error:sessionError}=await sb.auth.getSession();
+  if(sessionError||!session)return alert('Debes iniciar sesión');
+  if(session.user.id!==ADMIN_UID)return alert('Acceso no autorizado');
+
   if(!o.id)o.id=uid();
+
   const {error}=await sb.from(c).upsert(o);
   if(error)return alert('Error al guardar: '+error.message);
+
   const i=S[c].findIndex(x=>x.id==o.id);
   if(i<0)S[c].push(o);else S[c][i]=o;
   render();
 }
 async function del(c,id){
   if(!sb)return alert('No hay conexión con Supabase');
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session)return alert('Debes iniciar sesión');
+  if(!cols.includes(c))return alert('Tabla no autorizada');
+
+  const {data:{session},error:sessionError}=await sb.auth.getSession();
+  if(sessionError||!session)return alert('Debes iniciar sesión');
+  if(session.user.id!==ADMIN_UID)return alert('Acceso no autorizado');
+
   const {error}=await sb.from(c).delete().eq('id',id);
   if(error)return alert('Error al eliminar: '+error.message);
+
   S[c]=S[c].filter(x=>x.id!=id);
   render();
 }
