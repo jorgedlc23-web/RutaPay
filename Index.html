@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RutaPay</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5fa;--c:#fff;--c2:#eef0f7;--t:#14152b;--m:#7a7f99;--b:#e4e6f0;--p:#ef5b50;--ok:#22c55e;--no:#ef4444}
+[data-theme=dark]{--bg:#0f1021;--c:#191a30;--c2:#232440;--t:#f2f3fa;--m:#8e92b0;--b:#2a2c4a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:14px/1.45 Montserrat,system-ui,sans-serif;background:var(--bg);color:var(--t)}
+.top{position:sticky;top:0;z-index:6;background:var(--bg);padding:12px 16px 4px;max-width:900px;margin:auto}
+.tl,.row{display:flex;align-items:center;gap:10px}.row{flex-wrap:wrap;margin:8px 0}.sp{justify-content:space-between}.grow{flex:1;min-width:0}
+.logo{margin:auto;display:grid;filter:drop-shadow(0 10px 26px #ef3f5b66)}.logo.s{margin:0;flex:none;filter:none}.wm{font:800 19px Sora,sans-serif;letter-spacing:-.04em}.wm i{font-style:normal;color:var(--p)}
+.ib{width:38px;height:38px;border-radius:12px;border:0;background:var(--c);color:var(--t);display:grid;place-items:center;cursor:pointer;flex:none}.ib.d{color:var(--no)}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px}
+.chip{flex:none;display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--b);background:var(--c);color:var(--t);border-radius:999px;padding:8px 14px;font:600 13px Montserrat,sans-serif;cursor:pointer}.chip.on{background:var(--p);border-color:var(--p);color:#fff}
+main{max-width:900px;margin:auto;padding:6px 16px 120px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(580px,calc(100% - 20px));display:flex;background:var(--c);border:1px solid var(--b);border-radius:22px;padding:6px;box-shadow:0 10px 30px #0005;z-index:7}
+nav button{flex:1;border:0;background:none;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:3px;font:600 9px Montserrat,sans-serif;padding:7px 0;border-radius:16px;cursor:pointer}nav button.on{background:var(--p);color:#fff}
+.card{background:var(--c);border:1px solid var(--b);border-radius:18px;padding:14px}
+.k{color:var(--m);font-size:11px;font-weight:600}.v{font-size:21px;font-weight:800;margin-top:2px}.ok{color:var(--ok)}.no{color:var(--no)}.sm{font-size:12px;color:var(--m)}
+.sec{display:flex;align-items:center;gap:12px;margin:22px 0 12px;font-size:16px;font-weight:700}.sec::after{content:"";flex:1;height:2px;background:var(--b)}.sp .sec{flex:1}
+.gr{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.eg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.st .ic{margin-bottom:8px}
+.hero{position:relative;overflow:hidden;background:var(--p);color:#fff;border-radius:22px;padding:20px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:170px;height:170px;border-radius:50%;background:#ffffff24}.hero>*{position:relative;z-index:1}.hero .k{color:#ffffffd0}
+.big2{font-size:28px;font-weight:800;margin:4px 0 8px;line-height:1.2;display:block}
+button.p,.pill{border:0;border-radius:999px;background:var(--p);color:#fff;font:700 14px Montserrat,sans-serif;padding:11px 18px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+button.gh{border:0;border-radius:999px;background:var(--c2);color:var(--t);font:600 13px Montserrat,sans-serif;padding:10px 16px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+button.s{padding:8px 13px;font-size:12px}button.p.big,button.gh.big{flex:1;padding:15px;font-size:14px}.acts{display:flex;gap:8px;margin:10px 0}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;background:var(--p);flex:none}
+.rc{display:flex;align-items:center;gap:12px;background:var(--c);border:1px solid var(--b);border-radius:16px;padding:11px 12px;margin-bottom:8px}
+.ic{width:40px;height:40px;border-radius:13px;background:var(--c2);color:var(--p);display:grid;place-items:center;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:4px 0 10px;margin:4px 0}.tag{padding:4px 12px;border-radius:20px;background:var(--c2);font-size:11px;font-weight:700;color:var(--p)}.tag.ok{background:#22c55e22;color:var(--ok)}
+.ln{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--b);font-size:13px}.det{margin-top:10px}
+.bar{height:12px;border-radius:6px;background:var(--p)}.bar.b2{background:#f5a623}.pr{height:8px;border-radius:4px;background:var(--c2);overflow:hidden;margin-top:6px}.pr i{display:block;height:100%;background:var(--ok)}
+.pb{display:flex;align-items:center;justify-content:space-between;margin:8px 0}.rot{transform:rotate(180deg)}
+.bk{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:9;padding:14px}.md{background:var(--c);border-radius:22px;padding:20px;width:100%;max-width:430px;max-height:90vh;overflow:auto}.md h3{margin:0 0 6px}
+.fl{display:block;font-size:12px;color:var(--m);font-weight:600;margin:12px 0}
+input,select{width:100%;margin-top:6px;padding:12px;border:1.5px solid var(--b);border-radius:14px;background:var(--bg);color:var(--t);font:500 15px Montserrat,sans-serif}.chips~input{margin:0}
+.r{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.day-card{background:var(--c);border:1.5px solid var(--b);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.day-header-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--c2);border:0;color:var(--t);font:700 14px Montserrat,sans-serif;cursor:pointer;text-align:left}
+.day-header-btn .date-title{display:flex;align-items:center;gap:8px;color:var(--p)}
+.day-header-btn .date-badge{font-size:12px;font-weight:700;background:var(--c);padding:4px 10px;border-radius:999px;border:1px solid var(--b);color:var(--t)}
+.day-body{padding:10px;display:block}
+.day-body.closed{display:none}
+.pkg-count-badge{background:var(--p);color:#fff;font-size:15px;font-weight:800;padding:5px 12px;border-radius:12px;min-width:65px;text-align:center}
+@media (min-width: 768px) {
+  .hero { padding: 24px; }
+  .big2 { font-size: 32px; margin: 8px 0 10px; }
+  .gr { grid-template-columns: repeat(5, 1fr); }
+}
+.md.md-wide{max-width:650px}
+.db-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.db-offices{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.db-ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+@media (max-width:540px){.db-ctrl{grid-template-columns:1fr}}
+.db-ctrl .fl{margin:0}
+.db-date-row{display:flex;gap:6px;align-items:center;margin-top:6px}
+.db-date-row input{margin-top:0;flex:1;min-width:0}
+.db-banner{border-radius:14px;padding:10px 12px;font-size:12px;font-weight:600;margin-bottom:10px;line-height:1.45}
+.db-banner.warn{background:#f59e0b22;border:1px solid #f59e0b66;color:var(--t)}
+.db-banner.err{background:#ef444422;border:1px solid #ef444477;color:var(--no)}
+.db-banner.ok{background:#22c55e22;border:1px solid #22c55e66;color:var(--ok)}
+.db-list{display:flex;flex-direction:column;gap:8px;max-height:40vh;overflow-y:auto;padding-right:2px;margin-bottom:10px}
+.db-row{display:flex;align-items:center;gap:10px;background:var(--bg);border:1.5px solid var(--b);border-radius:14px;padding:10px 12px;flex-wrap:wrap}
+.db-row.dup{border-color:#f59e0b88;background:#f59e0b0d}
+.db-row.err{border-color:var(--no);background:#ef44440d}
+.db-row.dirty{border-color:var(--p)}
+.db-info{flex:1;min-width:165px}
+.db-name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.db-meta{font-size:11.5px;color:var(--m);margin-top:2px}
+.db-row-msg{flex-basis:100%;font-size:11.5px;font-weight:600;margin-top:2px}
+.db-row-msg.warn{color:#d97706}
+[data-theme=dark] .db-row-msg.warn{color:#fbbf24}
+.db-row-msg.err{color:var(--no)}
+.db-input-wrap{display:flex;align-items:center;gap:8px;margin-left:auto}
+.db-qty{width:92px;margin-top:0;padding:9px 10px;text-align:center;font-weight:800;font-size:16px;border-radius:12px}
+.db-qty:disabled{opacity:.65;cursor:not-allowed}
+.db-pay{min-width:96px;text-align:right;font-weight:700;font-size:13px;color:var(--ok)}
+.db-tag-warn{background:#f59e0b28;color:#d97706;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700}
+[data-theme=dark] .db-tag-warn{color:#fbbf24}
+.db-tag-edit{background:var(--c2);color:var(--p);padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700}
+.db-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--c2);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+@media (max-width:480px){.db-summary{grid-template-columns:1fr 1fr}}
+.db-summary .k{font-size:11px}
+.db-summary .v{font-size:16px;margin-top:2px}
+.db-confirm-box{background:#f59e0b1a;border:1.5px solid #f59e0b88;border-radius:14px;padding:12px;margin-bottom:10px;font-size:12.5px;line-height:1.45}
+.db-confirm-box .r{margin-top:10px}
+.lp-wrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:radial-gradient(620px 360px at 14% 12%,#ff9a5c1c,transparent 65%),radial-gradient(620px 380px at 88% 88%,#ee3a5a22,transparent 65%),var(--bg)}
+.lp-shell{width:100%;max-width:880px;display:grid;grid-template-columns:1.06fr .94fr;gap:16px;align-items:stretch}
+.lp-brand{background:var(--c);border:1px solid var(--b);border-radius:24px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.lp-brand-top{display:flex;align-items:center;gap:14px}
+.lp-brand-top .wm{font-size:24px}
+.lp-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#ff9a5c 0%,#ef5b50 52%,#ee3a5a 100%);color:#fff;border-radius:20px;padding:20px;box-shadow:0 12px 28px #ee3a5a2e}
+.lp-hero::after{content:"";position:absolute;right:-42px;top:-42px;width:168px;height:168px;border-radius:50%;background:#ffffff24;pointer-events:none}
+.lp-hero>*{position:relative;z-index:1}
+.lp-badge{display:inline-flex;align-items:center;gap:6px;background:#ffffff24;border:1px solid #ffffff38;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;width:fit-content;margin-bottom:10px}
+.lp-headline{font:800 20px/1.25 Sora,sans-serif;margin:0 0 8px;letter-spacing:-.02em;color:#fff}
+.lp-sub{font-size:12.5px;line-height:1.5;color:#ffffffe6;margin:0}
+.lp-points{display:flex;flex-direction:column;gap:8px}
+.lp-pt{display:flex;align-items:center;gap:11px;background:var(--bg);border:1px solid var(--b);border-radius:15px;padding:10px 12px;font-size:12.5px;font-weight:600;color:var(--t)}
+.lp-pt .ic{width:36px;height:36px;border-radius:11px}
+.lp-card{background:var(--c);border:1px solid var(--b);border-radius:24px;padding:26px 24px;display:flex;flex-direction:column;justify-content:center}
+.lp-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.lp-title{font:800 20px/1.2 Sora,sans-serif;margin:0 0 4px}
+.lp-field{display:block;margin-bottom:14px}
+.lp-label{display:block;font-size:12px;font-weight:700;color:var(--m);margin-bottom:6px}
+.lp-input-box{position:relative;display:flex;align-items:center}
+.lp-card input{margin-top:0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--b);background:var(--bg);color:var(--t);font:500 14.5px Montserrat,sans-serif;transition:border-color .15s,box-shadow .15s}
+.lp-card input:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px #ef5b5026}
+.lp-input-pwd{padding-right:44px !important}
+.lp-eye{position:absolute;right:8px;width:32px;height:32px;border:0;border-radius:10px;background:transparent;color:var(--m);display:grid;place-items:center;cursor:pointer}
+.lp-eye:hover{color:var(--t);background:var(--c2)}
+.lp-submit{width:100%;padding:13px 18px;font-size:14.5px;margin-top:4px;background:linear-gradient(135deg,#ff9a5c 0%,#ef5b50 52%,#ee3a5a 100%) !important;box-shadow:0 10px 24px #ee3a5a38;transition:opacity .15s,transform .1s}
+.lp-submit:active:not(:disabled){transform:scale(.99)}
+.lp-submit:disabled{opacity:.72;cursor:wait}
+.lp-spin{width:15px;height:15px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:lpspin .7s linear infinite;display:inline-block}
+@keyframes lpspin{to{transform:rotate(360deg)}}
+.lp-status{margin:12px 0 0;border-radius:13px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.4}
+.lp-status:empty{display:none}
+.lp-status.loading{background:var(--c2);border:1px solid var(--b);color:var(--t)}
+.lp-status.error{background:#ef44441a;border:1px solid #ef444455;color:var(--no)}
+.lp-foot{margin-top:18px;padding-top:14px;border-top:1px dashed var(--b);display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--m)}
+@media (max-width:780px){
+  .lp-wrap{align-items:flex-start;padding:16px 14px 28px}
+  .lp-shell{grid-template-columns:1fr;max-width:440px;gap:12px}
+  .lp-brand{padding:16px;gap:12px}
+  .lp-hero{padding:16px}
+  .lp-headline{font-size:17.5px}
+  .lp-points{display:none}
+  .lp-card{padding:22px 18px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="M"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ====== CONFIGURACIÓN DE SUPABASE ======
+const SUPABASE_URL = "https://dkevfipaqafwswdnvlrw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ncrsH45O6oJjQkGDx3dHAA_f5XpeNWU";
+const ADMIN_UID = "fb479c9f-2098-409a-960d-425c77aae274";
+// ======================================
+
+const cols=['offices','emps','pk','mv','loans','pays'];let S={};cols.forEach(c=>S[c]=[]);
+let sb=null,cur='',tab='dash';
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const $=n=>'RD$ '+(+n||0).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const RD_TZ = 'America/Santo_Domingo';
+const rdDateParts = (date = new Date()) => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: RD_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date);
+  const get = t => parts.find(p => p.type === t).value;
+  return { y: Number(get('year')), m: Number(get('month')), d: Number(get('day')) };
+};
+const formatRdDate = (date = new Date()) => {
+  const p = rdDateParts(date);
+  return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
+};
+const today = () => formatRdDate(new Date());
+const yesterdayRd = () => {
+  const p = rdDateParts(new Date());
+  return new Date(Date.UTC(p.y, p.m - 1, p.d - 1)).toISOString().slice(0, 10);
+};
+const periodForDate = d => {
+  if (!d || typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const [y, m, day] = d.split('-').map(Number);
+  return `${y}-${String(m).padStart(2, '0')}-Q${day <= 15 ? 1 : 2}`;
+};
+let P=(()=>{const p=rdDateParts();return{y:p.y,m:p.m,q:p.d<=15?1:2}})();
+const pk2=p=>`${p.y}-${String(p.m).padStart(2,'0')}-Q${p.q}`;
+const rng=p=>{const mm=String(p.m).padStart(2,'0'),l=new Date(p.y,p.m,0).getDate();return p.q==1?[`${p.y}-${mm}-01`,`${p.y}-${mm}-15`]:[`${p.y}-${mm}-16`,`${p.y}-${mm}-${l}`]};
+const shift=n=>{let i=P.y*24+(P.m-1)*2+(P.q-1)+n;P={y:Math.floor(i/24),m:Math.floor(i%24/2)+1,q:i%2+1};render()};
+const pname=()=>`${['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][P.m]} ${P.y} · ${P.q==1?'1ra (1-15)':'2da (16-fin)'} quincena`;
+
+async function put(c,o){
+  if(!sb)return alert('No hay conexión con Supabase');
+  if(!cols.includes(c))return alert('Tabla no autorizada');
+
+  const {data:{session},error:sessionError}=await sb.auth.getSession();
+  if(sessionError||!session)return alert('Debes iniciar sesión');
+  if(session.user.id!==ADMIN_UID)return alert('Acceso no autorizado');
+
+  if(!o.id)o.id=uid();
+
+  const {error}=await sb.from(c).upsert(o);
+  if(error)return alert('Error al guardar: '+error.message);
+
+  const i=S[c].findIndex(x=>x.id==o.id);
+  if(i<0)S[c].push(o);else S[c][i]=o;
+  render();
+}
+async function del(c,id){
+  if(!sb)return alert('No hay conexión con Supabase');
+  if(!cols.includes(c))return alert('Tabla no autorizada');
+
+  const {data:{session},error:sessionError}=await sb.auth.getSession();
+  if(sessionError||!session)return alert('Debes iniciar sesión');
+  if(session.user.id!==ADMIN_UID)return alert('Acceso no autorizado');
+
+  const {error}=await sb.from(c).delete().eq('id',id);
+  if(error)return alert('Error al eliminar: '+error.message);
+
+  S[c]=S[c].filter(x=>x.id!=id);
+  render();
+}
+
+let seeded=0;
+
+  async function logout(){
+  if(!sb)return;
+  const {error}=await sb.auth.signOut();
+  if(error){
+    alert('No se pudo cerrar sesión: '+error.message);
+    return;
+  }
+  S={offices:[],emps:[],pk:[],mv:[],loans:[],pays:[]};
+  cur='';
+  showLogin();
+}
+function seed(){if(!S.offices.length&&!seeded){seeded=1;['SCD Duarte','SCD Nagua'].forEach(n=>put('offices',{name:n,inc:90,rate:40,tax:3,ot:180}))}if(S.offices.length&&!S.offices.find(o=>o.id==cur))cur=(ls('off')&&S.offices.find(o=>o.id==ls('off')))?ls('off'):S.offices[0].id}
+
+async function init(){
+  document.documentElement.dataset.theme=ls('th')||'dark';
+
+  if(window.supabase && SUPABASE_URL){
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+    const {data:{session},error}=await sb.auth.getSession();
+
+    if(error){
+      alert('Error al verificar sesión: '+error.message);
+      return;
+    }
+
+    if(!session){
+      render();
+      showLogin();
+      return;
+    }
+    
+    if(session.user.id!==ADMIN_UID){
+      await sb.auth.signOut();
+      render();
+      showLogin();
+      alert('Esta cuenta no tiene autorización para RutaPay');
+      return;
+    }
+
+    for(const c of cols){
+      const {data,error}=await sb.from(c).select('*');
+      if(error){
+        alert('Error al cargar '+c+': '+error.message);
+        return;
+      }
+      S[c]=data||[];
+    }
+  }
+
+  seed();
+  render();
+}
+
+const O=()=>S.offices.find(o=>o.id==cur)||{};
+const E=()=>S.emps.filter(e=>e.o==cur);
+const eName=id=>(S.emps.find(e=>e.id==id)||{name:'—'}).name;
+
+function calc(e,p0){
+ const o=O(),[a,b]=rng(p0||P);
+ const inn=d=>!d||(d>=a&&d<=b);
+ const sum=t=>S.mv.filter(m=>m.e==e.id&&(m.t==t||(!m.t&&t=='extra'))&&inn(m.d)).reduce((s,m)=>s+m.n,0);
+ const n=S.pk.filter(x=>x.e==e.id&&x.t=='out'&&inn(x.d)).reduce((s,x)=>s+x.n,0),del=e.role=='Delivery';
+ const base=del?0:e.base/2;
+ 
+ const ext=S.mv.filter(m=>m.e==e.id&&(m.t=='extra'||!m.t||m.h>0)&&inn(m.d)).reduce((q,m)=>{
+   const tarifa = m.v || o.ot || 180;
+   if(m.n > 0 && (!m.h || m.n > m.h)) return q + m.n;
+   const hrs = m.h || m.n || 0;
+   return q + (hrs * tarifa);
+ }, 0);
+
+ const pp=n*e.rate,bon=sum('bono'),vac=sum('vac');
+ const gross=base+pp+bon+ext+vac,tax=gross*(o.tax??3)/100,av=sum('avance'),pe=sum('perdido');
+ const cuota=S.loans.filter(l=>l.e==e.id&&l.bal>0).reduce((s,l)=>s+Math.min(l.cuota,l.bal),0);
+ return{n,base,pp,bon,ext,vac,gross,tax,av,pe,cuota,net:gross-tax-av-pe-cuota}
+}
+
+function stats(oid){
+ const[a,b]=rng(P),k=S.pk.filter(x=>x.o==oid&&x.d>=a&&x.d<=b),o=S.offices.find(x=>x.id==oid);
+ const out=k.filter(x=>x.t=='out').reduce((s,x)=>s+x.n,0),inn=k.filter(x=>x.t=='in').reduce((s,x)=>s+x.n,0);
+ const todayOut=S.pk.filter(x=>x.o==oid&&x.t=='out'&&x.d==today()).reduce((s,x)=>s+x.n,0);
+ const saved=S.pays.filter(x=>x.o==oid&&x.per==pk2(P));let cost;
+ if(oid==cur){cost=E().reduce((s,e)=>s+calc(e).gross,0)}else{const sv=saved.reduce((s,x)=>s+x.gross,0);cost=sv}
+ return{out,inn,todayOut,rev:out*(o.inc||0),cost}}
+
+const I={dash:'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.2 4.5 2 4.5 4.8"/>',box:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',moon:'<path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',edit:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/>',cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',chev:'<path d="M9 6l6 6-6 6"/>',undo:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3"/>',trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',coins:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',office:'<path d="M4 21V5l8-2v18M12 9h8v12M7 9h2M7 13h2M7 17h2M15 13h2M15 17h2"/>'};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+const T=[['dash','dash','Panel'],['emps','users','Equipo'],['pk','box','Paquetes'],['mv','swap','Mov.'],['loans','bank','Préstamos'],['pay','receipt','Nómina'],['cfg','gear','Ajustes']];
+let flt={pk:'all',mv:'all',emp:'all'},opn='';
+const ini=n=>(n||'?').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase(),empty='<div class="sm">Sin registros todavía</div>';
+const th=()=>{const n=document.documentElement.dataset.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=n;ls('th',n)};
+const fch=(k,a)=>`<div class="chips">${a.map(y=>`<button class="chip ${flt[k]==y[0]?'on':''}" onclick="flt['${k}']='${y[0]}';render()">${y[1]}</button>`).join('')}</div>`;
+const L=(a,b,c)=>`<div class="ln"><span>${a}</span><b class="${c||''}">${b}</b></div>`;
+const TY={bono:['gift','Bono'],avance:['cash','Avance'],perdido:['alert','Paquete perdido'],extra:['clock','Horas extras'],vac:['sun','Vacaciones']};
+const sec=t=>`<h3 class="sec"><span>${t}</span></h3>`,st=(i,k,v,c='')=>`<div class="card st"><div class="ic">${ic(i)}</div><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`;
+const perBar=()=>`<div class="pb"><button class="ib" onclick="shift(-1)"><span class="rot">${ic('chev')}</span></button><b>${pname()}</b><button class="ib" onclick="shift(1)">${ic('chev')}</button></div>`;
+const LG=z=>`<svg width="${z}" height="${z}" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a5c"/><stop offset="1" stop-color="#ee3a5a"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M12 52c8 5 14-3 22 1s13-1 18-8" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2.6" stroke-linecap="round" stroke-dasharray=".5 5.5"/><circle cx="52" cy="45" r="3.2" fill="#fff"/><path d="M32 9c-8 0-14 6-14 13.600C18 33 32 47 32 47s14-14 14-24.400C46 15 40 9 32 9z" fill="#fff"/><path d="M32 16.500l7 4v8l-7 4-7-4v-8z" fill="url(#lg)"/><path d="M25 20.500l7 4 7-4M32 24.500v7.500" stroke="#fff" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>`,WM='<span class="wm">Ruta<i>Pay</i></span>';
+
+function toggleLoginPwd(){
+  const inp=document.getElementById('loginPassword');
+  const btn=document.getElementById('loginEye');
+  if(!inp||!btn)return;
+  const show=inp.type==='password';
+  inp.type=show?'text':'password';
+  btn.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');
+  btn.innerHTML=show
+    ?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a21.77 21.77 0 015.06-6.94M9.9 4.24A10.94 10.94 0 0112 4c7 0 11 8 11 8a21.8 21.8 0 01-3.16 4.56M1 1l22 22"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/></svg>'
+    :'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
+
+function showLogin(){
+  app.innerHTML=`
+    <div class="lp-wrap">
+      <div class="lp-shell">
+        <section class="lp-brand" aria-label="Información de RutaPay">
+          <div class="lp-brand-top">
+            <div class="logo" style="margin:0;flex:none">${LG(50)}</div>
+            <div>
+              ${WM}
+              <div class="sm" style="margin-top:2px">Gestión operativa y pagos</div>
+            </div>
+          </div>
+          <div class="lp-hero">
+            <div class="lp-badge">${ic('box',13)} Plataforma administrativa</div>
+            <h1 class="lp-headline">Control diario de entregas, oficinas y nómina en un solo lugar.</h1>
+            <p class="lp-sub">Supervisa paquetes entregados, movimientos del personal, préstamos y cierres quincenales con datos sincronizados por oficina.</p>
+          </div>
+          <div class="lp-points">
+            <div class="lp-pt"><span class="ic">${ic('office',17)}</span><span>Operación separada e independiente por oficina</span></div>
+            <div class="lp-pt"><span class="ic">${ic('box',17)}</span><span>Registro diario de entregas y conciliación de paquetes</span></div>
+            <div class="lp-pt"><span class="ic">${ic('receipt',17)}</span><span>Liquidación quincenal, descuentos, préstamos e impuestos</span></div>
+          </div>
+        </section>
+
+        <section class="lp-card" aria-label="Formulario de acceso">
+          <div class="lp-card-head">
+            <div>
+              <h2 class="lp-title">Iniciar sesión</h2>
+              <div class="sm">Acceso privado de administrador</div>
+            </div>
+            <button type="button" class="ib" style="background:var(--c2)" onclick="th()" aria-label="Cambiar tema">${ic('moon',18)}</button>
+          </div>
+
+          <form id="loginForm">
+            <div class="lp-field">
+              <label class="lp-label" for="loginEmail">Correo electrónico</label>
+              <input id="loginEmail" type="email" required autocomplete="username" placeholder="correo@ejemplo.com">
+            </div>
+
+            <div class="lp-field">
+              <label class="lp-label" for="loginPassword">Contraseña</label>
+              <div class="lp-input-box">
+                <input id="loginPassword" class="lp-input-pwd" type="password" required autocomplete="current-password" placeholder="Ingresa tu contraseña">
+                <button id="loginEye" type="button" class="lp-eye" onclick="toggleLoginPwd()" aria-label="Mostrar contraseña">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button id="loginBtn" type="submit" class="p lp-submit">Entrar a RutaPay</button>
+            <p id="loginError" class="lp-status" role="alert" aria-live="polite"></p>
+          </form>
+
+          <div class="lp-foot">
+            <span style="color:var(--ok);display:grid;place-items:center">${ic('check',15)}</span>
+            <span>Conexión verificada con Supabase Auth · Uso exclusivo autorizado.</span>
+          </div>
+        </section>
+      </div>
+    </div>`;
+
+  document.getElementById('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const btn=document.getElementById('loginBtn');
+    const msg=document.getElementById('loginError');
+    const idleHtml='Entrar a RutaPay';
+    btn.disabled=true;
+    btn.innerHTML='<span class="lp-spin"></span> Verificando...';
+    msg.className='lp-status loading';
+    msg.textContent='Verificando acceso...';
+
+    const {data,error}=await sb.auth.signInWithPassword({
+      email:document.getElementById('loginEmail').value.trim(),
+      password:document.getElementById('loginPassword').value
+    });
+
+    if(error){
+      msg.className='lp-status error';
+      msg.textContent='No se pudo iniciar sesión: '+error.message;
+      btn.disabled=false;
+      btn.textContent=idleHtml;
+      return;
+    }
+
+    if(data.user.id!==ADMIN_UID){
+      await sb.auth.signOut();
+      msg.className='lp-status error';
+      msg.textContent='Esta cuenta no tiene autorización.';
+      btn.disabled=false;
+      btn.textContent=idleHtml;
+      return;
+    }
+
+    for(const c of cols){
+      const {data:rows,error}=await sb.from(c).select('*');
+      if(error){
+        msg.className='lp-status error';
+        msg.textContent='Error al cargar '+c+': '+error.message;
+        await sb.auth.signOut();
+        btn.disabled=false;
+        btn.textContent=idleHtml;
+        return;
+      }
+      S[c]=rows||[];
+    }
+
+    seed();
+    render();
+  });
+}
+  
+function render(){
+  if(!S.offices.length) return app.innerHTML='<div class="card" style="margin:40px auto;max-width:300px;text-align:center"><p>Conectando a Supabase...</p></div>';
+  app.innerHTML=`<div class="top"><div class="tl"><div class="logo s">${LG(42)}</div><div class="grow">${WM}<div class="sm">${O().name||''}</div></div><button class="ib" onclick="th()">${ic('moon',18)}</button><button class="ib" onclick="logout()">Salir</button></div><div class="pills">${S.offices.map(o=>`<button class="chip ${o.id==cur?'on':''}" onclick="cur='${o.id}';ls('off',cur);render()">${ic('office',15)} ${o.name}</button>`).join('')}<button class="chip" onclick="newOffice()">${ic('plus',15)} Oficina</button></div></div><main>${V[tab]()}</main><nav>${T.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="tab='${t[0]}';scrollTo(0,0);render()">${ic(t[1],20)}${t[2]}</button>`).join('')}</nav>`;
+}
+
+let openDays = {};
+
+function toggleDay(date){
+  openDays[date] = !openDays[date];
+  render();
+}
+
+const V={
+dash(){
+  const all=S.offices.map(o=>({o,...stats(o.id)})),s=stats(cur),mx=Math.max(1,...all.map(x=>Math.max(x.out,x.inn))),g=s.rev-s.cost;
+  const rank=E().map(e=>({e,n:calc(e).n})).sort((a,b)=>b.n-a.n).slice(0,5);
+  const pendientesCalc = s.inn > 0 ? Math.max(0, s.inn - s.out) : 0;
+
+  return perBar()+`<div class="hero"><div><div class="k">Ingreso neto · ${O().name}</div><div class="big2">${$(g)}</div><div class="k">Cobras ${$(s.rev)} − pagas ${$(s.cost)}</div></div>${ic('trend',44)}</div>${sec('Resumen')}<div class="gr">${st('up','Hoy (Entregados)',s.todayOut,'ok')}${st('up','Quincena',s.out)}${st('down','Recibidos',s.inn)}${st('box','Pendientes',pendientesCalc,pendientesCalc>0?'no':'ok')}${st('coins','Costo nómina',$(s.cost))}</div>${sec('Comparativo de oficinas')}<div class="card">${all.map(x=>`<div style="margin-bottom:14px"><b>${x.o.name}</b> <span class="sm">· ingreso neto ${$(x.rev-x.cost)}</span><div class="row" style="margin:6px 0 2px"><div class="bar" style="width:${Math.max(2,x.inn/mx*75)}%"></div><span class="sm">${x.inn} recibidos</span></div><div class="row" style="margin:2px 0"><div class="bar b2" style="width:${Math.max(2,x.out/mx*75)}%"></div><span class="sm">${x.out} entregados</span></div></div>`).join('')}<div class="sm">Total: ${all.reduce((a,x)=>a+x.inn,0)} recibidos · ${all.reduce((a,x)=>a+x.out,0)} entregados</div></div>${sec('Top Personal / Deliverys')}${rank.map((r,i)=>`<div class="rc"><div class="av">${i+1}</div><b class="grow">${r.e.name} <span class="sm">(${r.e.role})</span></b><b>${r.n}</b><span class="sm">paq.</span></div>`).join('')||empty}`
+},
+emps(){
+  const l=E().filter(e=>flt.emp=='all'||e.role==flt.emp);
+  return`<div class="row sp">${sec('Equipo')}<button class="p s" onclick="empForm()">${ic('plus',16)} Agregar</button></div>${fch('emp',[['all','Todos'],['Delivery','Deliverys'],['Secretario','Secretarios'],['Auxiliar','Auxiliares']])}<div class="eg">${l.map(e=>`<div class="card" style="margin-bottom:10px;"><div class="row" style="margin:0"><div class="av">${ini(e.name)}</div><div class="grow"><b style="font-size:15px">${e.name}</b><div style="margin-top:4px"><span class="tag">${e.role}</span></div></div><button class="ib" onclick="empForm('${e.id}')">${ic('edit',17)}</button><button class="ib d" onclick="conf('¿Eliminar a ${e.name}?',()=>del('emps','${e.id}'))">${ic('trash',17)}</button></div>${L('Sueldo base',e.role=='Delivery'?'—':$(e.base))}${L('Pago por paquete',$(e.rate))}</div>`).join('')||empty}</div>`
+},
+pk(){
+  const [a,b] = rng(P);
+  const list = S.pk.filter(x=>x.o==cur && x.d>=a && x.d<=b && (flt.pk=='all'||x.t==flt.pk)).sort((x,y)=>y.d.localeCompare(x.d));
+  
+  const groups = {};
+  list.forEach(item => {
+    if (!groups[item.d]) groups[item.d] = [];
+    groups[item.d].push(item);
+  });
+
+  let htmlGroups = '';
+  const tDay = today();
+
+  Object.keys(groups).forEach(date => {
+    const totalDayOut = groups[date].filter(x=>x.t=='out').reduce((s,x)=>s+x.n,0);
+    const totalDayIn = groups[date].filter(x=>x.t=='in').reduce((s,x)=>s+x.n,0);
+    
+    if (openDays[date] === undefined) {
+      openDays[date] = (date === tDay);
+    }
+    const isOpen = openDays[date];
+    let dateLabel = date;
+    if (date === tDay) dateLabel = 'HOY (' + date + ')';
+
+    htmlGroups += `
+      <div class="day-card">
+        <button class="day-header-btn" onclick="toggleDay('${date}')">
+          <span class="date-title">📅 <b>${dateLabel}</b></span>
+          <span class="date-badge">Total: ${totalDayOut} paq. ${isOpen ? '▲' : '▼'}</span>
+        </button>
+        <div class="day-body ${isOpen ? '' : 'closed'}">
+          ${groups[date].map(x => `
+            <div class="rc">
+              <div class="ic">${ic(x.t=='out'?'up':'down')}</div>
+              <div class="grow">
+                <b style="font-size:15px;color:var(--t);">${x.t=='out'?eName(x.e):'Paquetes recibidos'}</b>
+                <div class="sm">${x.d}</div>
+              </div>
+              <div class="pkg-count-badge">${x.n} paq.</div>
+              <button class="ib" onclick="pkForm('${x.t}','${x.id}')">${ic('edit',16)}</button>
+              <button class="ib d" onclick="conf('¿Borrar registro de ${x.n} paquetes?',()=>del('pk','${x.id}'))">${ic('trash',16)}</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  return perBar() + sec('Paquetes')+`<div class="acts" style="flex-wrap:wrap"><button class="p big" style="flex-basis:100%" onclick="openDailyBatch()">${ic('check',18)} Registro rápido diario</button><button class="gh big" onclick="pkForm('out')">${ic('up',18)} Entregados</button><button class="gh big" onclick="pkForm('in')">${ic('down',18)} Recibidos</button></div>${fch('pk',[['all','Todos'],['out','Entregados'],['in','Recibidos']])}${htmlGroups || empty}`;
+},
+mv(){
+  const l=S.mv.filter(x=>x.o==cur&&(flt.mv=='all'||x.t==flt.mv||(!x.t&&flt.mv=='extra'))).sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,40);
+  return`<div class="row sp">${sec('Movimientos')}<button class="p s" onclick="mvForm()">${ic('plus',16)} Registrar</button></div>${fch('mv',[['all','Todos'],...Object.entries(TY).map(([k,v])=>[k,v[1]])])}${l.map(x=>{
+    const typeKey = x.t || 'extra';
+    const typeLabel = TY[typeKey] ? TY[typeKey][1] : 'Horas extras';
+    const typeIcon = TY[typeKey] ? TY[typeKey][0] : 'clock';
+    const tarifa = O().ot || 180;
+    const montoCalculado = typeKey === 'extra' ? (x.n > 0 && (!x.h || x.n > x.h) ? x.n : (x.h || x.n || 0) * tarifa) : x.n;
+    const descExtra = typeKey === 'extra' ? ` · ${(x.h||x.n||0)} h (${$(montoCalculado)})` : '';
+    
+    return`<div class="rc"><div class="ic">${ic(typeIcon)}</div><div class="grow"><b>${eName(x.e)}</b><div class="sm">${typeLabel} · ${x.d||today()}${descExtra}</div></div><b>${$(montoCalculado)}</b><button class="ib" onclick="mvForm('${x.id}')">${ic('edit',16)}</button><button class="ib d" onclick="del('mv','${x.id}')">${ic('trash',16)}</button></div>`;
+  }).join('')||empty}`
+},
+loans(){const l=S.loans.filter(x=>x.o==cur);return`<div class="row sp">${sec('Préstamos')}<button class="p s" onclick="loanForm()">${ic('plus',16)} Nuevo</button></div>${l.map(x=>`<div class="card" style="margin-bottom:10px"><div class="row" style="margin:0"><b class="grow">${eName(x.e)}</b><span class="tag ${x.bal<=0?'ok':''}">${x.bal<=0?'Saldado':'Activo'}</span></div><div class="sm">Total ${$(x.total)} · cuota quincenal ${$(x.cuota)} · ${x.d}</div><div class="v">${$(x.bal)} <span class="sm">pendiente</span></div><div class="pr"><i style="width:${(1-x.bal/x.total)*100}%"></i></div><div class="row">${x.bal>0?`<button class="p s" onclick="conf('¿Registrar pago total de ${$(x.bal)}?',()=>put('loans',{...S.loans.find(z=>z.id=='${x.id}'),bal:0}))">${ic('check',15)} Pagar total</button><button class="gh s" onclick="loanForm('${x.id}')">${ic('edit',15)} Editar</button>`:''}<button class="gh s" onclick="del('loans','${x.id}')">${ic('trash',15)}</button></div></div>`).join('')||empty}`},
+pay(){
+  const R=E().map(e=>({e,c:calc(e),p:S.pays.find(x=>x.id==pk2(P)+e.id)}));
+  const T=R.reduce((s,r)=>s+(r.p||r.c).net,0),np=R.filter(r=>r.p).length;
+  
+  return perBar()+`
+    <div class="hero">
+      <div>
+        <div class="k">Total a pagar</div>
+        <div class="big2">${$(T)}</div>
+        <div class="k" style="margin-top:4px;">${np} de ${R.length} pagados · impuesto ${O().tax??3}%</div>
+      </div>
+      ${ic('receipt',44)}
+    </div>`+
+    (R.map(({e,c,p})=>{
+      const x=p||c,op=opn==e.id;
+      return`<div class="card" style="margin-bottom:10px"><div class="row" style="margin:0;flex-wrap:nowrap;cursor:pointer" onclick="opn=opn=='${e.id}'?'':'${e.id}';render()"><div class="av">${ini(e.name)}</div><div class="grow"><b>${e.name}</b><div class="sm">${e.role} · ${x.n} paquetes</div></div><div style="text-align:right"><b class="ok">${$(x.net)}</b><div>${p?'<span class="tag ok">Pagado</span>':'<span class="tag">Pendiente</span>'}</div></div></div>${op?`<div class="det">${L('Sueldo base (quincena)',$(x.base))}${L('Paquetes',$(x.pp))}${L('Bonos',$(x.bon))}${L('Horas extras',$(x.ext))}${L('Vacaciones',$(x.vac))}${L('Total bruto',$(x.gross))}${L('Impuesto',' -'+$(x.tax),'no')}${L('Avances',' -'+$(x.av),'no')}${L('Paquetes perdidos',' -'+$(x.pe),'no')}${L('Cuota préstamo',' -'+$(x.cuota),'no')}<div class="row">${p?`<button class="gh" onclick="unpay('${p.id}')">${ic('undo',16)} Anular pago</button>`:`<button class="p" onclick="pay('${e.id}')">${ic('check',16)} Guardar pago</button>`}</div></div>`:''}</div>`
+    }).join('')||empty)
+},
+cfg(){const o=O();return sec(o.name)+`<div class="card">${L('Te pagan por paquete',$(o.inc))}${L('Pagas al delivery por paquete',$(o.rate))}${L('Te queda por paquete',$(o.inc-o.rate),'ok')}${L('Pago por hora extra',$(o.ot??180))}${L('Impuesto',(o.tax??3)+'%')}<div class="row"><button class="p s" onclick="offForm('${o.id}')">${ic('edit',15)} Editar oficina</button><button class="gh s" onclick="newOffice()">${ic('plus',15)} Nueva oficina</button><button class="gh s" style="color:var(--no)" onclick="deleteOffice('${esc(o.id)}')">${ic('trash',15)} Eliminar oficina</button></div></div>${sec('Estado')}<div class="card">🟢 Conectado a Supabase Cloud · Acceso privado de administrador.</div>`}};
+
+function conf(t,f){if(confirm(t))f()}
+const closeM=()=>M.innerHTML='';
+
+function form(t,f,cb,o={},af,keepOpen=false){
+  M.innerHTML=`<div class="bk" onclick="if(event.target==this)closeM()"><form class="md" id="fm"><h3>${t}</h3>${f.map(x=>{
+    const dv=o[x.k]??(x.o?x.o[0][0]:'');
+    if(x.isSelect){
+      return`<div class="fl" data-k="${x.k}">${x.l}<select name="${x.k}">${x.o.map(y=>`<option value="${y[0]}" ${y[0]==dv?'selected':''}>${y[1]}</option>`).join('')}</select></div>`;
+    }
+    return`<div class="fl" data-k="${x.k}">${x.l}${x.o?`<input type="hidden" name="${x.k}" value="${dv}"><div class="chips">${x.o.map(y=>`<button type="button" class="chip ${y[0]==dv?'on':''}" data-v="${y[0]}">${y[1]}</button>`).join('')}</div>`:`<input name="${x.k}" type="${x.t||'text'}" step="any" inputmode="${x.t=='number'?'decimal':'text'}" value="${dv}" ${x.opt?'':'required'}>`}</div>`;
+  }).join('')}<div class="r"><button type="button" class="gh" onclick="closeM()">${keepOpen?'Listo':'Cancelar'}</button><button class="p">${keepOpen?'Guardar y seguir':'Guardar'}</button></div></form></div>`;
+  
+  fm.querySelectorAll('.chips').forEach(c=>c.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;c.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x==b));c.previousElementSibling.value=b.dataset.v;af&&af()});af&&af();
+  
+  fm.onsubmit=async e=>{
+    e.preventDefault();
+    const d=Object.fromEntries(new FormData(fm));
+    f.forEach(x=>{if(x.t=='number')d[x.k]=+d[x.k]||0});
+    if(await cb(d)!==0){
+      if(keepOpen){
+        const numInput = fm.querySelector('input[name="n"]');
+        if(numInput) numInput.value = '';
+        numInput && numInput.focus();
+      } else {
+        closeM();
+      }
+    }
+  }
+}
+
+const eo=()=>E().map(e=>[e.id,e.name]);
+
+function empForm(id){
+  const o=S.emps.find(x=>x.id==id)||{role:'Delivery',rate:O().rate,base:0};
+  form(
+    id?'Editar empleado':'Nuevo empleado',
+    [
+      {k:'name',l:'Nombre completo'},
+      {k:'role',l:'Selecciona el Rol',o:[['Delivery','Delivery'],['Secretario','Secretario'],['Auxiliar','Auxiliar']],isSelect:true},
+      {k:'base',l:'Sueldo base mensual (no aplica a Delivery)',t:'number',opt:1},
+      {k:'rate',l:'Pago por paquete entregado',t:'number'}
+    ],
+    d=>{put('emps',{...o,...d,o:cur})},
+    o
+  )
+}
+
+function pkForm(t, id){
+  if(t=='out'&&!E().length)return alert('Primero agrega personal');
+  const isOut = t=='out';
+  const existing = id ? S.pk.find(x=>x.id==id) : null;
+  const initialData = existing || {d:today()};
+
+  form(
+    id ? (isOut ? 'Editar paquetes entregados' : 'Editar paquetes recibidos') : (isOut ? 'Paquetes entregados' : 'Paquetes recibidos'),
+    [...(isOut?[{k:'e',l:'Selecciona Personal / Delivery',o:eo(),isSelect:true}]:[]),{k:'d',l:'Fecha',t:'date'},{k:'n',l:'Cantidad de paquetes',t:'number'}],
+    async d=>{ await put('pk',{...initialData, ...d, t, o:cur}); },
+    initialData,
+    null,
+    isOut && !id
+  )
+}
+
+// FORMULARIO DE MOVIMIENTOS CON SOPORTE DE EDICIÓN
+function mvForm(id){
+  if(!E().length)return alert('Primero agrega personal');
+  
+  const existing = id ? S.mv.find(x=>x.id==id) : null;
+  // Si es hora extra guardada, mostramos las horas 'h' en lugar del monto total calculado
+  let initialVal = existing ? (existing.t == 'extra' ? (existing.h || existing.n) : existing.n) : '';
+  const initialData = existing ? {...existing, n: initialVal} : {d:today(), n:'', t:'extra'};
+
+  const af=()=>{
+    const tipoSelect = fm.querySelector('select[name="t"]');
+    const updateLabel = () => {
+      const tipo = tipoSelect ? tipoSelect.value : 'extra';
+      const isExtra = tipo === 'extra';
+      const labelMonto = isExtra ? 'Cantidad de horas extras' : 'Monto total (RD$)';
+      const inputContainer = fm.querySelector('[data-k="n"]');
+      if(inputContainer) {
+        const labelNode = Array.from(inputContainer.childNodes).find(n => n.nodeType === Node.TEXT_NODE);
+        if(labelNode) labelNode.textContent = labelMonto;
+      }
+    };
+    if(tipoSelect) tipoSelect.onchange = updateLabel;
+    updateLabel();
+    const hField = fm.querySelector('[data-k="h"]');
+    if(hField) hField.style.display = 'none';
+  };
+
+  form(
+    id ? 'Editar movimiento' : 'Nuevo movimiento',
+    [
+      {k:'e',l:'Empleado',o:eo(),isSelect:true},
+      {k:'t',l:'Tipo de movimiento',o:Object.entries(TY).map(([k,v])=>[k,v[1]]),isSelect:true},
+      {k:'d',l:'Fecha',t:'date'},
+      {k:'n',l:'Cantidad de horas extras',t:'number'},
+      {k:'h',l:'Oculto',t:'number',opt:1}
+    ],
+    d=>{
+      if(!d.d) d.d = today();
+      if(d.t=='extra' || !d.t){
+        d.t = 'extra';
+        const tarifaHora = O().ot ?? 180;
+        const cantHoras = d.n;
+        d.h = cantHoras;
+        d.n = +(cantHoras * tarifaHora).toFixed(2);
+      }
+      if(!(d.n>0))return alert('Indica un monto o cantidad válida'),0;
+      put('mv',{...(existing || {}), ...d, o:cur});
+    },
+    initialData,
+    af
+  );
+}
+
+function loanForm(id){if(!E().length)return alert('Primero agrega personal');const o=S.loans.find(x=>x.id==id)||{d:today()};form('Préstamo',[{k:'e',l:'Empleado',o:eo(),isSelect:true},{k:'total',l:'Monto del préstamo',t:'number'},{k:'cuota',l:'Cuota por quincena',t:'number'},{k:'d',l:'Fecha',t:'date'}],d=>{put('loans',{...o,...d,bal:id?Math.min(o.bal,d.total):d.total,o:cur})},o)}
+function offForm(id){const o=S.offices.find(x=>x.id==id)||{inc:90,rate:40,tax:3,ot:180};form(id?'Editar oficina':'Nueva oficina',[{k:'name',l:'Nombre'},{k:'inc',l:'Te pagan por paquete entregado',t:`number`},{k:`rate`,l:'Pagas al delivery por paquete',t:`number`},{k:'ot',l:'Pago por hora extra',t:`number`},{k:'tax',l:'Impuesto %',t:`number`}],d=>{put('offices',{...o,...d});if(!id){cur=S.offices[S.offices.length-1].id;ls('off',cur);render()}},o)}
+const newOffice=()=>offForm();
+function pay(id){const e=S.emps.find(x=>x.id==id),c=calc(e);S.loans.filter(l=>l.e==id&&l.bal>0).forEach(l=>{put('loans',{...l,bal:l.bal-Math.min(l.cuota,l.bal)})});put('pays',{...c,id:pk2(P)+id,e:id,o:cur,per:pk2(P),date:today()})}
+function unpay(pid){const p=S.pays.find(x=>x.id==pid);conf('¿Anular este pago? Se restaura el saldo del préstamo.',()=>{let r=p.cuota;S.loans.filter(l=>l.e==p.e&&l.total>l.bal).forEach(l=>{const q=Math.min(r,l.total-l.bal);r-=q;put('loans',{...l,bal:l.bal+q})});del('pays',pid)})}
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isEmpActive = e => e && e.active !== false && e.activo !== false && String(e.status || '').toLowerCase() !== 'inactivo';
+const DAILY_ROLES = new Set(['Delivery', 'Secretario', 'Auxiliar']);
+const DAILY_ROLE_ORDER = { Delivery: 0, Secretario: 1, Auxiliar: 2 };
+const getActiveDeliveries = officeId =>
+  S.emps
+    .filter(e => e.o == officeId && DAILY_ROLES.has(e.role) && isEmpActive(e))
+    .sort((a, b) => {
+      const ra = DAILY_ROLE_ORDER[a.role] ?? 9;
+      const rb = DAILY_ROLE_ORDER[b.role] ?? 9;
+      if (ra !== rb) return ra - rb;
+      return (a.name || '').localeCompare(b.name || '', 'es');
+    });
+
+const getDeliveryRate = (emp, officeId) => {
+  const empRate = Number(emp && emp.rate);
+  if (emp && emp.rate !== undefined && emp.rate !== null && emp.rate !== '' && Number.isFinite(empRate) && empRate > 0) {
+    return empRate;
+  }
+  const office = S.offices.find(o => o.id == officeId);
+  return Number(office && office.rate) || 0;
+};
+
+let dbState = null;
+
+function buildDailyBatchRows(officeId, dateStr) {
+  const per = periodForDate(dateStr);
+  const paidEmpIds = new Set(S.pays.filter(p => p.o == officeId && p.per === per).map(p => p.e));
+  return getActiveDeliveries(officeId).map(emp => {
+    const matches = S.pk.filter(x => x.o == officeId && x.d === dateStr && x.t === 'out' && x.e == emp.id);
+    if (matches.length > 1) {
+      const dupSum = matches.reduce((s, m) => s + (+m.n || 0), 0);
+      return {
+        emp,
+        mode: 'duplicate',
+        existing: null,
+        duplicates: matches,
+        initialVal: String(dupSum),
+        value: String(dupSum),
+        isPaid: paidEmpIds.has(emp.id),
+        error: ''
+      };
+    }
+    if (matches.length === 1) {
+      const valStr = String(matches[0].n ?? 0);
+      return {
+        emp,
+        mode: 'existing',
+        existing: matches[0],
+        duplicates: [],
+        initialVal: valStr,
+        value: valStr,
+        isPaid: paidEmpIds.has(emp.id),
+        error: ''
+      };
+    }
+    return {
+      emp,
+      mode: 'new',
+      existing: null,
+      duplicates: [],
+      initialVal: '',
+      value: '',
+      isPaid: paidEmpIds.has(emp.id),
+      error: ''
+    };
+  });
+}
+
+function openDailyBatch(officeId, dateStr) {
+  if (!S.offices.length) return;
+  const targetOffice = officeId || cur || S.offices[0].id;
+  const targetDate = dateStr || today();
+  if (targetOffice && targetOffice !== cur) {
+    cur = targetOffice;
+    ls('off', cur);
+    render();
+  }
+  dbState = {
+    officeId: targetOffice,
+    date: targetDate,
+    rows: buildDailyBatchRows(targetOffice, targetDate),
+    banner: null,
+    saving: false,
+    confirmSave: null,
+    pendingNav: null,
+    canRetry: false
+  };
+  renderDailyBatch();
+}
+
+function hasDirtyDailyRows() {
+  if (!dbState) return false;
+  return dbState.rows.some(r => r.mode !== 'duplicate' && r.value.trim() !== r.initialVal.trim());
+}
+
+function closeDailyBatch(force = false) {
+  if (!dbState || dbState.saving) return;
+  if (!force && hasDirtyDailyRows()) {
+    dbState.pendingNav = { type: 'close' };
+    renderDailyBatch();
+    return;
+  }
+  dbState = null;
+  closeM();
+}
+
+function switchDailyOffice(nextOfficeId, force = false) {
+  if (!dbState || dbState.saving || nextOfficeId === dbState.officeId) return;
+  if (!force && hasDirtyDailyRows()) {
+    dbState.pendingNav = { type: 'office', value: nextOfficeId };
+    renderDailyBatch();
+    return;
+  }
+  cur = nextOfficeId;
+  ls('off', cur);
+  render();
+  dbState = {
+    officeId: nextOfficeId,
+    date: dbState.date,
+    rows: buildDailyBatchRows(nextOfficeId, dbState.date),
+    banner: null,
+    saving: false,
+    confirmSave: null,
+    pendingNav: null,
+    canRetry: false
+  };
+  renderDailyBatch();
+}
+
+function changeDailyDate(nextDate, force = false) {
+  if (!dbState || dbState.saving || !nextDate || nextDate === dbState.date) return;
+  if (!force && hasDirtyDailyRows()) {
+    dbState.pendingNav = { type: 'date', value: nextDate };
+    const dateInput = document.getElementById('dbDateInput');
+    if (dateInput) dateInput.value = dbState.date;
+    renderDailyBatch();
+    return;
+  }
+  dbState = {
+    officeId: dbState.officeId,
+    date: nextDate,
+    rows: buildDailyBatchRows(dbState.officeId, nextDate),
+    banner: null,
+    saving: false,
+    confirmSave: null,
+    pendingNav: null,
+    canRetry: false
+  };
+  renderDailyBatch();
+}
+
+function confirmPendingNav(discard) {
+  if (!dbState || !dbState.pendingNav) return;
+  const nav = dbState.pendingNav;
+  dbState.pendingNav = null;
+  if (!discard) {
+    renderDailyBatch();
+    return;
+  }
+  if (nav.type === 'close') {
+    closeDailyBatch(true);
+  } else if (nav.type === 'office') {
+    switchDailyOffice(nav.value, true);
+  } else if (nav.type === 'date') {
+    changeDailyDate(nav.value, true);
+  }
+}
+
+function computeDailyTotals() {
+  if (!dbState) return { totalPkgs: 0, totalPay: 0, pendingChanges: 0, dupCount: 0 };
+  let totalPkgs = 0;
+  let totalPay = 0;
+  let pendingChanges = 0;
+  let dupCount = 0;
+  dbState.rows.forEach(r => {
+    const rate = getDeliveryRate(r.emp, dbState.officeId);
+    if (r.mode === 'duplicate') {
+      dupCount++;
+      const sum = r.duplicates.reduce((s, m) => s + (+m.n || 0), 0);
+      totalPkgs += sum;
+      totalPay += sum * rate;
+      return;
+    }
+    const raw = r.value.trim();
+    const qty = raw === '' ? 0 : Number(raw);
+    if (Number.isFinite(qty) && qty >= 0) {
+      totalPkgs += qty;
+      totalPay += qty * rate;
+    }
+    if (r.mode === 'existing') {
+      if (raw === '' || (Number.isFinite(qty) && qty !== Number(r.existing.n))) pendingChanges++;
+    } else if (r.mode === 'new') {
+      if (raw !== '' && Number.isFinite(qty) && qty > 0) pendingChanges++;
+    }
+  });
+  return { totalPkgs, totalPay, pendingChanges, dupCount };
+}
+
+function onDailyQtyInput(empId, val) {
+  if (!dbState || dbState.saving) return;
+  const row = dbState.rows.find(r => r.emp.id == empId);
+  if (!row || row.mode === 'duplicate') return;
+  row.value = val;
+  row.error = '';
+  dbState.confirmSave = null;
+  dbState.pendingNav = null;
+  dbState.canRetry = false;
+  const confirmBox = M.querySelector('.db-confirm-box');
+  if (confirmBox) confirmBox.remove();
+  if (dbState.banner && dbState.banner.type === 'ok') dbState.banner = null;
+
+  const rate = getDeliveryRate(row.emp, dbState.officeId);
+  const raw = val.trim();
+  const qty = raw === '' ? 0 : Number(raw);
+  const payEl = document.getElementById('db-pay-' + empId);
+  if (payEl) {
+    payEl.textContent = (Number.isFinite(qty) && qty >= 0) ? $(qty * rate) : '—';
+  }
+  const rowEl = document.getElementById('db-row-' + empId);
+  if (rowEl) {
+    rowEl.classList.remove('err');
+    rowEl.classList.toggle('dirty', raw !== row.initialVal.trim());
+    const errEl = rowEl.querySelector('.db-row-msg.err');
+    if (errEl) errEl.remove();
+  }
+  updateDailySummaryDom();
+}
+
+function updateDailySummaryDom() {
+  const { totalPkgs, totalPay, pendingChanges } = computeDailyTotals();
+  const pkgsEl = document.getElementById('dbTotalPkgs');
+  const payEl = document.getElementById('dbTotalPay');
+  const chgEl = document.getElementById('dbPendingCount');
+  if (pkgsEl) pkgsEl.textContent = totalPkgs + ' paq.';
+  if (payEl) payEl.textContent = $(totalPay);
+  if (chgEl) chgEl.textContent = pendingChanges + (pendingChanges === 1 ? ' cambio' : ' cambios');
+}
+
+function renderDailyBatch() {
+  if (!dbState) return;
+  const office = S.offices.find(o => o.id == dbState.officeId) || {};
+  const per = periodForDate(dbState.date);
+  const paidInPeriod = S.pays.filter(p => p.o == dbState.officeId && p.per === per);
+  const { totalPkgs, totalPay, pendingChanges, dupCount } = computeDailyTotals();
+  const tDay = today();
+  const yDay = yesterdayRd();
+
+  const officeChips = S.offices.map(o =>
+    `<button type="button" class="chip ${o.id == dbState.officeId ? 'on' : ''}" onclick="switchDailyOffice('${esc(o.id)}')" ${dbState.saving ? 'disabled' : ''}>${ic('office', 14)} ${esc(o.name)}</button>`
+  ).join('');
+
+  const officeOpts = S.offices.map(o =>
+    `<option value="${esc(o.id)}" ${o.id == dbState.officeId ? 'selected' : ''}>${esc(o.name)}</option>`
+  ).join('');
+
+  const rowsHtml = dbState.rows.length
+    ? dbState.rows.map(r => {
+        const rate = getDeliveryRate(r.emp, dbState.officeId);
+        const raw = r.value.trim();
+        const qty = raw === '' ? 0 : Number(raw);
+        const rowPay = (Number.isFinite(qty) && qty >= 0) ? $(qty * rate) : '—';
+        const isDirty = r.mode !== 'duplicate' && raw !== r.initialVal.trim();
+        const cls = ['db-row', r.mode === 'duplicate' ? 'dup' : '', r.error ? 'err' : '', isDirty ? 'dirty' : ''].filter(Boolean).join(' ');
+        const dupDetail = r.mode === 'duplicate'
+          ? `Se detectaron ${r.duplicates.length} registros duplicados (${r.duplicates.map(d => d.n + ' paq.').join(' + ')}). Por seguridad no se sobrescribirá automáticamente.`
+          : '';
+
+        return `
+          <div class="${cls}" id="db-row-${esc(r.emp.id)}">
+            <div class="db-info">
+              <div class="db-name">
+                <span>${esc(r.emp.name)}</span>
+                <span class="tag" style="padding:2px 8px;font-size:10px">${esc(r.emp.role)}</span>
+                ${r.mode === 'existing' ? `<span class="db-tag-edit">Existente (${r.existing.n})</span>` : ''}
+                ${r.mode === 'duplicate' ? `<span class="db-tag-warn">Duplicados (${r.duplicates.length})</span>` : ''}
+                ${r.isPaid ? `<span class="db-tag-warn">Nómina pagada</span>` : ''}
+              </div>
+              <div class="db-meta">Tarifa: ${$(rate)} / paq.</div>
+            </div>
+            <div class="db-input-wrap">
+              <input
+                class="db-qty"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                placeholder="0"
+                aria-label="Paquetes entregados de ${esc(r.emp.name)}"
+                value="${esc(r.value)}"
+                ${r.mode === 'duplicate' || dbState.saving ? 'disabled' : ''}
+                oninput="onDailyQtyInput('${esc(r.emp.id)}', this.value)"
+              >
+              <div class="db-pay" id="db-pay-${esc(r.emp.id)}">${rowPay}</div>
+            </div>
+            ${dupDetail ? `<div class="db-row-msg warn">⚠️ ${esc(dupDetail)}</div>` : ''}
+            ${r.error ? `<div class="db-row-msg err">❌ ${esc(r.error)}</div>` : ''}
+          </div>
+        `;
+      }).join('')
+    : `<div class="card" style="text-align:center;margin-bottom:10px"><div class="sm">No hay empleados activos (Delivery, Secretario o Auxiliar) en ${esc(office.name || 'esta oficina')}.</div></div>`;
+
+  const bannerHtml = dbState.banner
+    ? `<div class="db-banner ${dbState.banner.type}">
+        <div>${esc(dbState.banner.text)}</div>
+        ${dbState.canRetry ? `<div class="r" style="margin-top:8px"><button type="button" class="p s" onclick="submitDailyBatch(true)">Reintentar no guardados</button></div>` : ''}
+      </div>`
+    : '';
+
+  const paidBannerHtml = paidInPeriod.length > 0
+    ? `<div class="db-banner warn">⚠️ <b>Período con nómina pagada (${esc(per)}):</b> ${esc(office.name || '')} ya tiene ${paidInPeriod.length} pago(s) registrado(s). Revisa la pestaña <b>Nómina</b> antes de corregir cantidades; guardar en <b>pk</b> no alterará ni eliminará pagos ya guardados.</div>`
+    : '';
+
+  const dupBannerHtml = dupCount > 0
+    ? `<div class="db-banner warn">⚠️ Se detectaron registros duplicados en <b>${dupCount}</b> empleado(s) para esta fecha. Esas filas están bloqueadas para evitar sobrescrituras automáticas.</div>`
+    : '';
+
+  const pendingNavHtml = dbState.pendingNav
+    ? `<div class="db-confirm-box">
+        <b>Tienes cambios sin guardar en ${esc(office.name || '')} (${esc(dbState.date)}).</b> ¿Deseas descartarlos para continuar?
+        <div class="r">
+          <button type="button" class="gh s" onclick="confirmPendingNav(false)">Seguir editando</button>
+          <button type="button" class="p s" onclick="confirmPendingNav(true)">Descartar cambios</button>
+        </div>
+      </div>`
+    : '';
+
+  const confirmSaveHtml = dbState.confirmSave
+    ? `<div class="db-confirm-box">
+        ${dbState.confirmSave.paidInPeriodCount > 0
+          ? `<b>⚠️ Advertencia de nómina ya pagada (${esc(dbState.confirmSave.per)})</b><br>
+             ${dbState.confirmSave.affectedPaid.length
+               ? `Los siguientes empleados ya tienen nómina pagada en este período: <b>${esc(dbState.confirmSave.affectedPaid.join(', '))}</b>.`
+               : `La oficina <b>${esc(dbState.confirmSave.officeName)}</b> ya tiene ${dbState.confirmSave.paidInPeriodCount} pago(s) registrado(s) en este período.`}
+             <br><b>Qué debes revisar antes de continuar:</b> verifica en la pestaña <b>Nómina</b> si el pago ya entregado corresponde a la cantidad corregida. Guardar aquí solo actualizará los paquetes en <b>pk</b> y no modificará ni eliminará las nóminas o préstamos ya guardados.<br><br>`
+          : `<b>Confirmar registro diario</b><br>`}
+        Se guardarán <b>${dbState.confirmSave.opsCount}</b> registro(s) en <b>${esc(dbState.confirmSave.officeName)}</b> para el <b>${esc(dbState.confirmSave.date)}</b> (${dbState.confirmSave.createCount} nuevo(s), ${dbState.confirmSave.updateCount} actualizado(s) · ${dbState.confirmSave.totalOpsPkgs} paq. · ${$(dbState.confirmSave.totalOpsPay)}). ¿Deseas continuar?
+        <div class="r">
+          <button type="button" class="gh s" onclick="dbState.confirmSave=null;renderDailyBatch()">Cancelar</button>
+          <button type="button" class="p s" onclick="submitDailyBatch(true)">Confirmar y guardar</button>
+        </div>
+      </div>`
+    : '';
+
+  M.innerHTML = `
+    <div class="bk" onclick="if(event.target==this)closeDailyBatch()">
+      <div class="md md-wide" role="dialog" aria-modal="true" aria-label="Registro rápido diario">
+        <div class="db-head">
+          <h3 style="margin:0">Registro rápido diario</h3>
+          <span class="tag">${esc(per || '')}</span>
+        </div>
+        <div class="sm">Zona horaria: RD · Hoy es ${esc(tDay)} · Tarifa oficina ${esc(office.name || '')}: ${$(office.rate || 0)}/paq.</div>
+        <div class="db-offices">${officeChips}</div>
+        <div class="db-ctrl">
+          <label class="fl">Oficina
+            <select id="dbOfficeSelect" onchange="switchDailyOffice(this.value)" ${dbState.saving ? 'disabled' : ''}>${officeOpts}</select>
+          </label>
+          <div class="fl">Fecha de entrega
+            <div class="db-date-row">
+              <input id="dbDateInput" type="date" value="${esc(dbState.date)}" onchange="changeDailyDate(this.value)" ${dbState.saving ? 'disabled' : ''}>
+              <button type="button" class="gh s" onclick="changeDailyDate('${esc(yDay)}')" ${dbState.saving ? 'disabled' : ''}>Ayer</button>
+              <button type="button" class="gh s" onclick="changeDailyDate('${esc(tDay)}')" ${dbState.saving ? 'disabled' : ''}>Hoy</button>
+            </div>
+          </div>
+        </div>
+        ${paidBannerHtml}
+        ${dupBannerHtml}
+        ${bannerHtml}
+        ${pendingNavHtml}
+        ${confirmSaveHtml}
+        <div class="db-list">${rowsHtml}</div>
+        <div class="db-summary">
+          <div><div class="k">Total paquetes</div><div class="v" id="dbTotalPkgs">${totalPkgs} paq.</div></div>
+          <div><div class="k">Pago calculado</div><div class="v ok" id="dbTotalPay">${$(totalPay)}</div></div>
+          <div><div class="k">Pendientes</div><div class="v" id="dbPendingCount">${pendingChanges} ${pendingChanges === 1 ? 'cambio' : 'cambios'}</div></div>
+        </div>
+        <div class="r">
+          <button type="button" class="gh" onclick="closeDailyBatch()" ${dbState.saving ? 'disabled' : ''}>Cerrar</button>
+          <button type="button" class="p" onclick="submitDailyBatch(false)" ${dbState.saving || !dbState.rows.length ? 'disabled' : ''}>${dbState.saving ? 'Guardando...' : 'Guardar todo'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function submitDailyBatch(confirmedSave = false) {
+  if (!dbState || dbState.saving) return;
+  dbState.banner = null;
+  dbState.pendingNav = null;
+  dbState.canRetry = false;
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dbState.date)) {
+    dbState.banner = { type: 'err', text: 'Selecciona una fecha válida antes de guardar.' };
+    renderDailyBatch();
+    return;
+  }
+
+  let hasValidationError = false;
+  const ops = [];
+
+  for (const r of dbState.rows) {
+    r.error = '';
+    if (r.mode === 'duplicate') continue;
+    const raw = r.value.trim();
+
+    if (r.mode === 'existing') {
+      if (raw === '') {
+        r.error = 'Indica 0 o una cantidad válida; no se eliminan registros.';
+        hasValidationError = true;
+        continue;
+      }
+      const num = Number(raw);
+      if (!Number.isFinite(num) || num < 0) {
+        r.error = 'Cantidad inválida (debe ser 0 o mayor).';
+        hasValidationError = true;
+        continue;
+      }
+      if (num !== Number(r.existing.n)) {
+        ops.push({ action: 'update', row: r, emp: r.emp, existing: r.existing, nextN: num });
+      }
+    } else {
+      if (raw === '') continue;
+      const num = Number(raw);
+      if (!Number.isFinite(num) || num < 0) {
+        r.error = 'Cantidad inválida (debe ser 0 o mayor).';
+        hasValidationError = true;
+        continue;
+      }
+      if (num > 0) {
+        ops.push({ action: 'create', row: r, emp: r.emp, existing: null, nextN: num });
+      }
+    }
+  }
+
+  if (hasValidationError) {
+    dbState.banner = { type: 'err', text: 'Corrige las filas marcadas en rojo antes de guardar.' };
+    renderDailyBatch();
+    return;
+  }
+
+  // Verificación de duplicados en memoria justo antes de guardar
+  let duplicateConflict = false;
+  for (const op of ops) {
+    const liveMatches = S.pk.filter(x => x.o == dbState.officeId && x.d === dbState.date && x.t === 'out' && x.e == op.emp.id);
+    if (liveMatches.length > 1 || (op.action === 'create' && liveMatches.length >= 1) || (op.action === 'update' && (liveMatches.length !== 1 || liveMatches[0].id !== op.existing.id))) {
+      duplicateConflict = true;
+    }
+  }
+  if (duplicateConflict) {
+    dbState.rows = buildDailyBatchRows(dbState.officeId, dbState.date);
+    dbState.banner = { type: 'err', text: 'Se detectaron cambios o registros duplicados previos. Se recargó la lista para proteger tus datos.' };
+    renderDailyBatch();
+    return;
+  }
+
+  if (!ops.length) {
+    const dupCount = dbState.rows.filter(r => r.mode === 'duplicate').length;
+    dbState.banner = {
+      type: 'warn',
+      text: dupCount > 0
+        ? 'No hay cambios válidos para guardar. Los registros duplicados permanecen bloqueados por seguridad.'
+        : 'No hay cambios pendientes por guardar.'
+    };
+    renderDailyBatch();
+    return;
+  }
+
+  const officeName = (S.offices.find(o => o.id == dbState.officeId) || {}).name || 'la oficina';
+  const per = periodForDate(dbState.date);
+  const paidInPeriod = S.pays.filter(p => p.o == dbState.officeId && p.per === per);
+
+  if (!confirmedSave) {
+    const paidIds = new Set(paidInPeriod.map(p => p.e));
+    const affectedPaid = ops.filter(op => paidIds.has(op.emp.id)).map(op => op.emp.name);
+    const createCount = ops.filter(op => op.action === 'create').length;
+    const updateCount = ops.filter(op => op.action === 'update').length;
+    const totalOpsPkgs = ops.reduce((s, op) => s + op.nextN, 0);
+    const totalOpsPay = ops.reduce((s, op) => s + op.nextN * getDeliveryRate(op.emp, dbState.officeId), 0);
+
+    dbState.confirmSave = {
+      per,
+      officeName,
+      date: dbState.date,
+      opsCount: ops.length,
+      createCount,
+      updateCount,
+      totalOpsPkgs,
+      totalOpsPay,
+      paidInPeriodCount: paidInPeriod.length,
+      affectedPaid
+    };
+    renderDailyBatch();
+    return;
+  }
+
+  if (!sb) {
+    dbState.banner = { type: 'err', text: 'No hay conexión con Supabase.' };
+    renderDailyBatch();
+    return;
+  }
+
+  const { data: { session }, error: sessionError } = await sb.auth.getSession();
+  if (sessionError || !session) {
+    dbState.banner = { type: 'err', text: 'Debes iniciar sesión para guardar.' };
+    renderDailyBatch();
+    return;
+  }
+  if (session.user.id !== ADMIN_UID) {
+    dbState.banner = { type: 'err', text: 'Acceso no autorizado.' };
+    renderDailyBatch();
+    return;
+  }
+
+  dbState.saving = true;
+  dbState.confirmSave = null;
+  renderDailyBatch();
+
+  const succeeded = [];
+  const failed = [];
+
+  for (const op of ops) {
+    const record = op.action === 'update'
+      ? { ...op.existing, n: op.nextN }
+      : { id: uid(), o: dbState.officeId, d: dbState.date, t: 'out', e: op.emp.id, n: op.nextN };
+    try {
+      const { error } = await sb.from('pk').upsert(record);
+      if (error) {
+        op.row.error = error.message || 'Error al guardar en Supabase';
+        failed.push({ empName: op.emp.name, error: op.row.error });
+      } else {
+        const idx = S.pk.findIndex(x => x.id == record.id);
+        if (idx < 0) S.pk.push(record);
+        else S.pk[idx] = record;
+
+        op.row.mode = 'existing';
+        op.row.existing = record;
+        op.row.initialVal = String(record.n);
+        op.row.value = String(record.n);
+        op.row.error = '';
+        succeeded.push(op);
+      }
+    } catch (err) {
+      op.row.error = (err && err.message) ? err.message : 'Error de conexión';
+      failed.push({ empName: op.emp.name, error: op.row.error });
+    }
+  }
+
+  dbState.saving = false;
+
+  if (succeeded.length > 0) {
+    openDays[dbState.date] = true;
+    render();
+  }
+
+  if (failed.length === 0) {
+    const [curStart, curEnd] = rng(P);
+    const outOfPeriodNote = (dbState.date < curStart || dbState.date > curEnd)
+      ? ` (fecha del período ${per}; cambia la quincena arriba si deseas verla en el listado)`
+      : '';
+    dbState.banner = {
+      type: 'ok',
+      text: `Se guardaron ${succeeded.length} registro(s) correctamente para ${officeName} el ${dbState.date}${outOfPeriodNote}.`
+    };
+  } else if (succeeded.length > 0) {
+    const failDetails = failed.map(f => `${f.empName}: ${f.error}`).join(' | ');
+    dbState.canRetry = true;
+    dbState.banner = {
+      type: 'err',
+      text: `Guardado parcial: se guardaron ${succeeded.length} registro(s), pero fallaron ${failed.length} (${failDetails}). Los registros con error mantienen su cantidad para reintentar.`
+    };
+  } else {
+    const failDetails = failed.map(f => `${f.empName}: ${f.error}`).join(' | ');
+    dbState.canRetry = true;
+    dbState.banner = {
+      type: 'err',
+      text: `No se pudo guardar ningún registro (${failDetails}).`
+    };
+  }
+
+  renderDailyBatch();
+}
+
+async function deleteOffice(officeId) {
+  const office = S.offices.find(x => x.id == officeId);
+  if (!office) return;
+
+  if (S.offices.length <= 1) {
+    M.innerHTML = `
+      <div class="bk" onclick="if(event.target==this)closeM()">
+        <div class="md" role="dialog" aria-modal="true" aria-label="Eliminar oficina">
+          <h3>No se puede eliminar</h3>
+          <div class="db-banner warn" style="margin-top:12px">
+            Debe existir al menos una oficina activa en RutaPay. Crea otra oficina antes de eliminar <b>${esc(office.name)}</b>.
+          </div>
+          <div class="r"><button type="button" class="p" onclick="closeM()">Entendido</button></div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (!sb) {
+    M.innerHTML = `
+      <div class="bk" onclick="if(event.target==this)closeM()">
+        <div class="md" role="dialog" aria-modal="true" aria-label="Eliminar oficina">
+          <h3>Sin conexión</h3>
+          <div class="db-banner err" style="margin-top:12px">No hay conexión con Supabase.</div>
+          <div class="r"><button type="button" class="p" onclick="closeM()">Cerrar</button></div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  M.innerHTML = `
+    <div class="bk">
+      <div class="md" role="dialog" aria-modal="true" aria-label="Verificando oficina">
+        <h3>Verificando oficina</h3>
+        <div class="sm" style="margin-top:8px">Comprobando registros asociados a <b>${esc(office.name)}</b> en Supabase (emps, pk, mv, loans, pays)...</div>
+      </div>
+    </div>`;
+
+  const { data: { session }, error: sessionError } = await sb.auth.getSession();
+  if (sessionError || !session || session.user.id !== ADMIN_UID) {
+    M.innerHTML = `
+      <div class="bk" onclick="if(event.target==this)closeM()">
+        <div class="md" role="dialog" aria-modal="true" aria-label="Acceso no autorizado">
+          <h3>Acceso no autorizado</h3>
+          <div class="db-banner err" style="margin-top:12px">Debes iniciar sesión como administrador autorizado para eliminar una oficina.</div>
+          <div class="r"><button type="button" class="p" onclick="closeM()">Cerrar</button></div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const tablesToCheck = [
+    ['emps', 'Personal (emps)'],
+    ['pk', 'Paquetes (pk)'],
+    ['mv', 'Movimientos (mv)'],
+    ['loans', 'Préstamos (loans)'],
+    ['pays', 'Nómina (pays)']
+  ];
+  const foundIn = [];
+
+  for (const [tbl, label] of tablesToCheck) {
+    const { count, data, error } = await sb
+      .from(tbl)
+      .select('id', { count: 'exact' })
+      .eq('o', office.id)
+      .limit(1);
+
+    if (error) {
+      M.innerHTML = `
+        <div class="bk" onclick="if(event.target==this)closeM()">
+          <div class="md" role="dialog" aria-modal="true" aria-label="Error al verificar">
+            <h3>Error al verificar</h3>
+            <div class="db-banner err" style="margin-top:12px">
+              No se pudo comprobar la tabla <b>${esc(tbl)}</b> en Supabase: ${esc(error.message)}. Por seguridad no se eliminó la oficina.
+            </div>
+            <div class="r"><button type="button" class="p" onclick="closeM()">Cerrar</button></div>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const total = typeof count === 'number' ? count : (Array.isArray(data) ? data.length : 0);
+    if (total > 0) {
+      foundIn.push({ tbl, label, total });
+    }
+  }
+
+  if (foundIn.length > 0) {
+    const listHtml = foundIn.map(x => `<li><b>${esc(x.label)}</b>: ${x.total} ${x.total === 1 ? 'registro' : 'registros'}</li>`).join('');
+    M.innerHTML = `
+      <div class="bk" onclick="if(event.target==this)closeM()">
+        <div class="md" role="dialog" aria-modal="true" aria-label="Oficina con registros asociados">
+          <h3>No se puede eliminar la oficina</h3>
+          <div class="db-banner warn" style="margin-top:12px">
+            La oficina <b>${esc(office.name)}</b> tiene registros históricos asociados en Supabase y no puede eliminarse:
+            <ul style="margin:8px 0 0;padding-left:18px">${listHtml}</ul>
+          </div>
+          <div class="sm">Para conservar el historial, elimina o reasigna primero esos registros o mantén la oficina activa.</div>
+          <div class="r"><button type="button" class="p" onclick="closeM()">Entendido</button></div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  M.innerHTML = `
+    <div class="bk" onclick="if(event.target==this)closeM()">
+      <div class="md" role="dialog" aria-modal="true" aria-label="Confirmar eliminación">
+        <h3>Confirmar eliminación</h3>
+        <div class="db-banner warn" style="margin-top:12px">
+          Se verificaron las tablas <b>emps, pk, mv, loans y pays</b> en Supabase y la oficina <b>${esc(office.name)}</b> no tiene registros asociados.
+        </div>
+        <div class="sm">¿Seguro que deseas eliminar permanentemente la oficina <b>${esc(office.name)}</b>?</div>
+        <div id="delOffErr" class="db-banner err" style="display:none;margin-top:10px"></div>
+        <div class="r">
+          <button type="button" class="gh" id="delOffCancel" onclick="closeM()">Cancelar</button>
+          <button type="button" class="p" id="delOffConfirm" style="background:var(--no)" onclick="confirmDeleteOffice('${esc(office.id)}')">${ic('trash', 15)} Eliminar oficina</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function confirmDeleteOffice(officeId) {
+  const office = S.offices.find(x => x.id == officeId);
+  if (!office || !sb) return;
+  if (S.offices.length <= 1) return;
+
+  const btn = document.getElementById('delOffConfirm');
+  const cancelBtn = document.getElementById('delOffCancel');
+  const errBox = document.getElementById('delOffErr');
+  if (btn) { btn.disabled = true; btn.textContent = 'Eliminando...'; }
+  if (cancelBtn) cancelBtn.disabled = true;
+  if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
+
+  const { data: { session }, error: sessionError } = await sb.auth.getSession();
+  if (sessionError || !session || session.user.id !== ADMIN_UID) {
+    if (errBox) { errBox.textContent = 'Sesión no válida o acceso no autorizado.'; errBox.style.display = 'block'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = ic('trash', 15) + ' Eliminar oficina'; }
+    if (cancelBtn) cancelBtn.disabled = false;
+    return;
+  }
+
+  const { error } = await sb.from('offices').delete().eq('id', office.id);
+  if (error) {
+    if (errBox) { errBox.textContent = 'Error al eliminar en Supabase: ' + error.message; errBox.style.display = 'block'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = ic('trash', 15) + ' Eliminar oficina'; }
+    if (cancelBtn) cancelBtn.disabled = false;
+    return;
+  }
+
+  S.offices = S.offices.filter(x => x.id != office.id);
+  cur = S.offices[0] ? S.offices[0].id : '';
+  ls('off', cur);
+  closeM();
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
